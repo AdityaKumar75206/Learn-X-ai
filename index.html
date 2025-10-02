@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyAI - Mobile Learning App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #8B5CF6;
+            --primary-dark: #7C3AED;
+            --primary-light: #A78BFA;
+            --bg-dark: #0A0A0A;
+            --bg-card: #141414;
+            --bg-elevated: #1E1E1E;
+            --text-primary: #FFFFFF;
+            --text-secondary: #9CA3AF;
+            --border: #2A2A2A;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --error: #EF4444;
+            --code-bg: #1F1F1F;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding-bottom: 140px;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-icon {
+            font-size: 1.5rem;
+        }
+
+        .logo-text {
+            font-size: 1.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.95);
+            background: var(--border);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-top: 60px;
+            padding: 16px;
+            min-height: calc(100vh - 200px);
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .welcome-title {
+            font-size: 1.8rem;
+            margin: 20px 0 10px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+        }
+
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .subject-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .subject-card:active {
+            transform: scale(0.95);
+        }
+
+        .subject-card.active {
+            border-color: var(--primary);
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .subject-emoji {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .subject-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* Messages */
+        .messages-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            display: flex;
+            gap: 8px;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .user .avatar {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        }
+
+        .ai .avatar {
+            background: var(--bg-elevated);
+        }
+
+        .message-bubble {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 16px;
+            max-width: 85%;
+        }
+
+        .user .message-bubble {
+            background: var(--primary);
+            border-radius: 16px 16px 4px 16px;
+        }
+
+        .ai .message-bubble {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px 16px 16px 4px;
+        }
+
+        .message-image {
+            width: 100%;
+            max-width: 200px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            border: 1px solid var(--border);
+        }
+
+        /* Answer Formatting */
+        .answer-content h3 {
+            color: var(--primary-light);
+            font-size: 1.1rem;
+            margin: 16px 0 8px;
+            padding-left: 12px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .answer-content h4 {
+            color: var(--primary-light);
+            font-size: 1rem;
+            margin: 12px 0 6px;
+        }
+
+        .answer-content p {
+            margin: 8px 0;
+            line-height: 1.7;
+        }
+
+        .answer-content ul, .answer-content ol {
+            margin: 8px 0 8px 20px;
+            line-height: 1.8;
+        }
+
+        .answer-content li {
+            margin: 6px 0;
+        }
+
+        .answer-content code {
+            background: var(--code-bg);
+            color: var(--primary-light);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .answer-content pre {
+            background: var(--code-bg);
+            padding: 12px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 12px 0;
+            border-left: 3px solid var(--primary);
+        }
+
+        .answer-content pre code {
+            background: none;
+            padding: 0;
+        }
+
+        .answer-content blockquote {
+            border-left: 3px solid var(--primary);
+            padding-left: 12px;
+            margin: 12px 0;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .answer-content .formula {
+            background: var(--bg-elevated);
+            padding: 12px;
+            border-radius: 8px;
+            margin: 12px 0;
+            text-align: center;
+            font-size: 1.1rem;
+            border: 1px solid var(--border);
+        }
+
+        .answer-content .step {
+            background: var(--bg-elevated);
+            padding: 12px;
+            border-radius: 8px;
+            margin: 8px 0;
+            border-left: 3px solid var(--success);
+        }
+
+        .answer-content .step-number {
+            color: var(--success);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        /* Flashcard */
+        .flashcard {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 12px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .flashcard:active {
+            transform: scale(0.98);
+        }
+
+        .flashcard.flipped .card-front {
+            display: none;
+        }
+
+        .flashcard.flipped .card-back {
+            display: block;
+        }
+
+        .card-front, .card-back {
+            text-align: center;
+        }
+
+        .card-back {
+            display: none;
+        }
+
+        .card-label {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            background: var(--bg-card);
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .card-number {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 0.75rem;
+            color: var(--primary-light);
+            font-weight: 700;
+        }
+
+        .card-content {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            padding: 10px;
+        }
+
+        /* Quiz */
+        .quiz-question {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 12px 0;
+        }
+
+        .question-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .question-number {
+            background: var(--primary);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .question-text {
+            flex: 1;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .quiz-option {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quiz-option:active {
+            transform: scale(0.98);
+        }
+
+        .quiz-option.selected {
+            border-color: var(--primary);
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .quiz-option.correct {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .quiz-option.wrong {
+            border-color: var(--error);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .option-label {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--bg-elevated);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .option-text {
+            flex: 1;
+        }
+
+        .quiz-answer {
+            margin-top: 12px;
+            padding: 12px;
+            background: var(--bg-card);
+            border-radius: 8px;
+            border-left: 3px solid var(--success);
+            display: none;
+        }
+
+        .quiz-answer.show {
+            display: block;
+        }
+
+        /* Thinking Animation */
+        .thinking {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 8px;
+        }
+
+        .thinking-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: thinking 1.4s infinite;
+        }
+
+        .thinking-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .thinking-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes thinking {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+            30% { transform: translateY(-10px); opacity: 1; }
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+            padding: 8px 8px 12px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-modes {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+            overflow-x: auto;
+            padding: 4px 0;
+        }
+
+        .nav-modes::-webkit-scrollbar {
+            display: none;
+        }
+
+        .mode-chip {
+            padding: 6px 12px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mode-chip:active {
+            transform: scale(0.95);
+        }
+
+        .mode-chip.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        /* Input Area */
+        .input-wrapper {
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+        }
+
+        .input-container {
+            flex: 1;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 8px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-container:focus-within {
+            border-color: var(--primary);
+        }
+
+        .subject-chips {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 2px 0;
+        }
+
+        .subject-chips::-webkit-scrollbar {
+            display: none;
+        }
+
+        .subject-chip {
+            padding: 4px 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .subject-chip:active {
+            transform: scale(0.95);
+        }
+
+        .subject-chip.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .image-preview-wrap {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .image-preview {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid var(--border);
+        }
+
+        .remove-image {
+            width: 20px;
+            height: 20px;
+            background: var(--error);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        #messageInput {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            outline: none;
+            resize: none;
+            max-height: 100px;
+            font-family: inherit;
+        }
+
+        #messageInput::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .input-icon-btn {
+            width: 32px;
+            height: 32px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: all 0.2s;
+        }
+
+        .input-icon-btn:active {
+            transform: scale(0.9);
+        }
+
+        .send-btn {
+            width: 48px;
+            height: 48px;
+            background: var(--primary);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .send-btn:active {
+            transform: scale(0.95);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Difficulty Selector */
+        .difficulty-selector {
+            display: flex;
+            gap: 8px;
+            padding: 12px;
+            margin: 12px 0;
+        }
+
+        .difficulty-btn {
+            flex: 1;
+            padding: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+        }
+
+        .difficulty-btn:active {
+            transform: scale(0.95);
+        }
+
+        .difficulty-btn.active {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 20px;
+            max-width: 90%;
+            max-height: 80%;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            background: var(--bg-elevated);
+            border: none;
+            border-radius: 8px;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        /* History Modal */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .history-item {
+            background: var(--bg-elevated);
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+        }
+
+        .history-item:active {
+            transform: scale(0.98);
+        }
+
+        .history-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .history-time {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Error Message */
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--error);
+            border-radius: 8px;
+            padding: 12px;
+            margin: 12px 0;
+            color: var(--error);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">
+            <span class="logo-icon">📚</span>
+            <span class="logo-text">StudyAI</span>
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn" onclick="showHistory()">📜</button>
+            <button class="icon-btn" onclick="startNewChat()">➕</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Welcome Screen -->
+        <div class="welcome-screen" id="welcomeScreen">
+            <div class="empty-icon">🎓</div>
+            <h2 class="welcome-title">StudyAI</h2>
+            <p class="welcome-subtitle">Har subject ka expert tutor ab mobile pe!</p>
+            
+            <div class="subjects-grid">
+                <div class="subject-card" onclick="selectSubject('Math')">
+                    <div class="subject-emoji">🔢</div>
+                    <div class="subject-name">Math</div>
+                </div>
+                <div class="subject-card" onclick="selectSubject('Physics')">
+                    <div class="subject-emoji">⚛️</div>
+                    <div class="subject-name">Physics</div>
+                </div>
+                <div class="subject-card" onclick="selectSubject('Chemistry')">
+                    <div class="subject-emoji">🧪</div>
+                    <div class="subject-name">Chemistry</div>
+                </div>
+                <div class="subject-card" onclick="selectSubject('Biology')">
+                    <div class="subject-emoji">🧬</div>
+                    <div class="subject-name">Biology</div>
+                </div>
+                <div class="subject-card" onclick="selectSubject('History')">
+                    <div class="subject-emoji">📜</div>
+                    <div class="subject-name">History</div>
+                </div>
+                <div class="subject-card" onclick="selectSubject('Geography')">
+                    <div class="subject-emoji">🌍</div>
+                    <div class="subject-name">Geography</div>
+                </div>
+                <div class="subject-card" onclick="selectSubject('Civics')">
+                    <div class="subject-emoji">⚖️</div>
+                    <div class="subject-name">Civics</div>
+                </div>
+                <div class="subject-card" onclick="selectSubject('Economics')">
+                    <div class="subject-emoji">💰</div>
+                    <div class="subject-name">Economics</div>
+                </div>
+                <div class="subject-card" onclick="selectSubject('Political Science')">
+                    <div class="subject-emoji">🏛️</div>
+                    <div class="subject-name">Politics</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Messages Container -->
+        <div class="messages-container" id="messagesContainer"></div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <div class="nav-modes">
+            <div class="mode-chip active" data-mode="chat" onclick="setMode('chat')">💬 Chat</div>
+            <div class="mode-chip" data-mode="flashcard" onclick="setMode('flashcard')">🎴 Flashcards</div>
+            <div class="mode-chip" data-mode="quiz" onclick="setMode('quiz')">📝 Quiz</div>
+            <div class="mode-chip" data-mode="summary" onclick="setMode('summary')">📋 Summary</div>
+            <div class="mode-chip" data-mode="mindmap" onclick="setMode('mindmap')">🧠 Mind Map</div>
+            <div class="mode-chip" data-mode="chart" onclick="setMode('chart')">📊 Chart</div>
+        </div>
+
+        <div class="input-wrapper">
+            <div class="input-container">
+                <div class="subject-chips" id="subjectChips">
+                    <div class="subject-chip" data-subject="Math">🔢</div>
+                    <div class="subject-chip" data-subject="Physics">⚛️</div>
+                    <div class="subject-chip" data-subject="Chemistry">🧪</div>
+                    <div class="subject-chip" data-subject="Biology">🧬</div>
+                    <div class="subject-chip" data-subject="History">📜</div>
+                    <div class="subject-chip" data-subject="Geography">🌍</div>
+                    <div class="subject-chip" data-subject="Civics">⚖️</div>
+                    <div class="subject-chip" data-subject="Economics">💰</div>
+                    <div class="subject-chip" data-subject="Political Science">🏛️</div>
+                </div>
+                
+                <div id="imagePreviewWrap"></div>
+                
+                <div class="input-row">
+                    <textarea 
+                        id="messageInput" 
+                        placeholder="Apna question yaha likho..."
+                        rows="1"
+                    ></textarea>
+                    <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                    <button class="input-icon-btn" onclick="document.getElementById('imageInput').click()">📷</button>
+                </div>
+            </div>
+            <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+
+    <!-- History Modal -->
+    <div class="modal" id="historyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Chat History</div>
+                <button class="modal-close" onclick="closeHistory()">×</button>
+            </div>
+            <div class="history-list" id="historyList"></div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const API_KEY = 'AIzaSyBe9tAcsAUrB5tiukhfwlhK-1zff0U4Iag';
+        const API_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent';
+
+        // State
+        let currentMode = 'chat';
+        let selectedSubject = '';
+        let uploadedImage = null;
+        let chatHistory = [];
+        let conversations = JSON.parse(localStorage.getItem('studyai_conversations') || '[]');
+        let currentConversationId = null;
+        let currentDifficulty = 'hard';
+
+        // Subject Instructions
+        const subjectInstructions = {
+            'Math': 'You are an expert Math tutor. Provide detailed step-by-step solutions with clear explanations of each step. Show all formulas, calculations, and working. Use proper mathematical notation.',
+            'Physics': 'You are an expert Physics tutor. Explain concepts with real-life examples, diagrams descriptions, and step-by-step problem solving. Include all formulas and units.',
+            'Chemistry': 'You are an expert Chemistry tutor. Explain reactions, formulas, and concepts clearly. Include chemical equations, molecular structures descriptions, and detailed examples.',
+            'Biology': 'You are an expert Biology tutor. Explain biological processes, structures, and systems with detailed descriptions. Include diagrams explanations and real-world examples.',
+            'History': 'You are an expert History tutor. Provide detailed explanations of events, dates, causes, effects, and historical significance. Include context and connections.',
+            'Geography': 'You are an expert Geography tutor. Explain physical and human geography with map descriptions, examples, and detailed analysis.',
+            'Civics': 'You are an expert Civics tutor. Explain constitution, government systems, rights, duties, and political processes in detail.',
+            'Economics': 'You are an expert Economics tutor. Explain economic concepts, theories, models, and real-world applications with examples and graphs descriptions.',
+            'Political Science': 'You are an expert Political Science tutor. Explain political theories, systems, ideologies, and governance structures comprehensively.'
+        };
+
+        // Mode Instructions
+        const getModeInstructions = (mode, difficulty) => {
+            const difficultyText = {
+                'easy': 'basic, simple concepts for beginners',
+                'medium': 'intermediate level with moderate complexity',
+                'hard': 'advanced, challenging concepts with deep analysis'
+            };
+
+            const instructions = {
+                'chat': `Provide a comprehensive, well-structured answer in Hindi-English mix (Hinglish). 
+
+Format your answer like this:
+### Main Topic
+Brief introduction
+
+### Key Points
+- Point 1 with detailed explanation
+- Point 2 with detailed explanation
+
+### Step-by-Step Solution (if applicable)
+**Step 1:** Explanation with formula
+**Step 2:** Calculation with working
+**Step 3:** Final answer
+
+### Summary
+Quick recap of main points
+
+Use proper formatting with headings (###), bold (**text**), bullet points, and code blocks for formulas.`,
+
+                'flashcard': `Create ${difficulty === 'hard' ? '10' : difficulty === 'medium' ? '7' : '5'} flashcards covering ${difficultyText[difficulty]}.
+
+Format EXACTLY like this:
+
+FLASHCARD 1
+Q: [Clear, specific question]
+A: [Concise, accurate answer with key details]
+
+FLASHCARD 2
+Q: [Question]
+A: [Answer]
+
+Make questions ${difficulty} level. For hard level, include complex concepts, applications, and critical thinking questions.`,
+
+                'quiz': `Create ${difficulty === 'hard' ? '10' : difficulty === 'medium' ? '7' : '5'} multiple choice questions at ${difficulty} difficulty level.
+
+Format EXACTLY like this:
+
+QUESTION 1: [Question text - make it ${difficultyText[difficulty]}]
+A) [Option 1]
+B) [Option 2]
+C) [Option 3]
+D) [Option 4]
+CORRECT: [A/B/C/D]
+EXPLANATION: [Brief explanation why this is correct]
+
+QUESTION 2:
+[Same format]
+
+For ${difficulty} level, include ${difficulty === 'hard' ? 'complex scenarios, application-based questions, and tricky concepts' : difficulty === 'medium' ? 'moderate conceptual questions' : 'basic concept questions'}.`,
+
+                'summary': `Provide a comprehensive structured summary with these sections:
+
+### 📌 Main Topic Overview
+[2-3 sentences introduction]
+
+### 🎯 Key Concepts
+- **Concept 1:** Detailed explanation
+- **Concept 2:** Detailed explanation
+- **Concept 3:** Detailed explanation
+
+### 📝 Important Points
+- Critical point 1
+- Critical point 2
+- Critical point 3
+
+### 💡 Key Formulas/Definitions (if applicable)
+\`\`\`
+Formula 1: explanation
+Formula 2: explanation
+\`\`\`
+
+### 🔗 Connections & Applications
+[How concepts relate and real-world usage]
+
+### ✅ Quick Revision Points
+- Quick point 1
+- Quick point 2
+
+Make it comprehensive for ${difficulty} level study.`,
+
+                'mindmap': `Create a detailed mind map structure for the topic at ${difficulty} level.
+
+Format like this:
+
+# 🧠 MIND MAP: [Topic Name]
+
+## 🎯 Central Concept
+[Main idea]
+
+## 📊 Branch 1: [Category]
+   ├─ Sub-topic 1.1
+   │  ├─ Detail 1.1.1
+   │  └─ Detail 1.1.2
+   ├─ Sub-topic 1.2
+   └─ Sub-topic 1.3
+
+## 📊 Branch 2: [Category]
+   ├─ Sub-topic 2.1
+   ├─ Sub-topic 2.2
+   └─ Sub-topic 2.3
+
+## 📊 Branch 3: [Category]
+   [Similar structure]
+
+## 🔗 Connections
+- How Branch 1 connects to Branch 2
+- How concepts interrelate
+
+Make it ${difficulty} level with ${difficulty === 'hard' ? 'advanced concepts and deep connections' : difficulty === 'medium' ? 'moderate depth' : 'basic concepts'}.`,
+
+                'chart': `Create a detailed chart/table representation at ${difficulty} difficulty.
+
+Use this format:
+
+### 📊 [Chart Title]
+
+**Type:** [Comparison/Timeline/Flow/Process]
+
+\`\`\`
+| Category/Step | Details | Notes |
+|---------------|---------|-------|
+| Item 1 | Description | Key point |
+| Item 2 | Description | Key point |
+| Item 3 | Description | Key point |
+\`\`\`
+
+### 📈 Key Insights
+- Insight 1
+- Insight 2
+
+### 💡 Analysis
+[Detailed analysis of the data/process]
+
+For ${difficulty} level, include ${difficulty === 'hard' ? 'complex relationships and advanced analysis' : 'appropriate depth'}.`
+            };
+
+            return instructions[mode] || instructions['chat'];
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            setupEventListeners();
+            autoResizeTextarea();
+        });
+
+        function setupEventListeners() {
+            // Subject chips
+            document.querySelectorAll('.subject-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    document.querySelectorAll('.subject-chip').forEach(c => c.classList.remove('active'));
+                    chip.classList.add('active');
+                    selectedSubject = chip.dataset.subject;
+                });
+            });
+
+            // Image upload
+            document.getElementById('imageInput').addEventListener('change', handleImageUpload);
+
+            // Enter to send
+            const input = document.getElementById('messageInput');
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            input.addEventListener('input', autoResizeTextarea);
+        }
+
+        function autoResizeTextarea() {
+            const textarea = document.getElementById('messageInput');
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 100) + 'px';
+        }
+
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                uploadedImage = {
+                    data: event.target.result.split(',')[1],
+                    mimeType: file.type
+                };
+                displayImagePreview(event.target.result);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function displayImagePreview(src) {
+            const wrap = document.getElementById('imagePreviewWrap');
+            wrap.innerHTML = `
+                <div class="image-preview-wrap">
+                    <img src="${src}" class="image-preview" alt="Upload">
+                    <button class="remove-image" onclick="removeImage()">×</button>
+                </div>
+            `;
+        }
+
+        function removeImage() {
+            uploadedImage = null;
+            document.getElementById('imagePreviewWrap').innerHTML = '';
+            document.getElementById('imageInput').value = '';
+        }
+
+        function selectSubject(subject) {
+            selectedSubject = subject;
+            document.querySelectorAll('.subject-chip').forEach(chip => {
+                if (chip.dataset.subject === subject) {
+                    chip.classList.add('active');
+                } else {
+                    chip.classList.remove('active');
+                }
+            });
+            hideWelcomeScreen();
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-chip').forEach(chip => {
+                if (chip.dataset.mode === mode) {
+                    chip.classList.add('active');
+                } else {
+                    chip.classList.remove('active');
+                }
+            });
+
+            // Show difficulty selector for quiz/flashcard
+            if (mode === 'quiz' || mode === 'flashcard') {
+                showDifficultySelector();
+            }
+        }
+
+        function showDifficultySelector() {
+            const container = document.getElementById('messagesContainer');
+            const existing = document.querySelector('.difficulty-selector');
+            if (existing) return;
+
+            const selector = document.createElement('div');
+            selector.className = 'difficulty-selector';
+            selector.innerHTML = `
+                <button class="difficulty-btn" onclick="setDifficulty('easy')">😊 Easy</button>
+                <button class="difficulty-btn" onclick="setDifficulty('medium')">🤔 Medium</button>
+                <button class="difficulty-btn ${currentDifficulty === 'hard' ? 'active' : ''}" onclick="setDifficulty('hard')">🔥 Hard</button>
+            `;
+            container.appendChild(selector);
+            scrollToBottom();
+        }
+
+        function setDifficulty(level) {
+            currentDifficulty = level;
+            document.querySelectorAll('.difficulty-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent.includes(level === 'easy' ? 'Easy' : level === 'medium' ? 'Medium' : 'Hard')) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        function hideWelcomeScreen() {
+            document.getElementById('welcomeScreen').style.display = 'none';
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+
+            if (!message && !uploadedImage) return;
+            if (!selectedSubject) {
+                alert('⚠️ Pehle subject select karo!');
+                return;
+            }
+
+            hideWelcomeScreen();
+
+            // Display user message
+            displayMessage('user', message, uploadedImage ? document.querySelector('.image-preview')?.src : null);
+
+            // Clear input
+            input.value = '';
+            removeImage();
+            autoResizeTextarea();
+
+            // Show thinking
+            const thinkingId = showThinking();
+
+            try {
+                const response = await getAIResponse(message, uploadedImage);
+                hideThinking(thinkingId);
+                
+                // Display formatted response based on mode
+                displayFormattedResponse(response);
+
+                // Save to history
+                chatHistory.push(
+                    { role: 'user', parts: [{ text: message }] },
+                    { role: 'model', parts: [{ text: response }] }
+                );
+
+                saveConversation();
+            } catch (error) {
+                hideThinking(thinkingId);
+                displayError(`❌ Error: ${error.message}`);
+            }
+        }
+
+        async function getAIResponse(message, image) {
+            const systemPrompt = `${subjectInstructions[selectedSubject]}
+
+${getModeInstructions(currentMode, currentDifficulty)}
+
+IMPORTANT FORMATTING RULES:
+1. Always respond in Hindi-English mix (Hinglish)
+2. Use proper markdown formatting
+3. Use ### for headings
+4. Use **bold** for emphasis
+5. Use bullet points (-) for lists
+6. Use code blocks (\`\`\`) for formulas/code
+7. For step-by-step solutions, use **Step 1:**, **Step 2:**, etc.
+8. Make answers clear, structured, and easy to understand
+9. Follow the exact format specified for each mode
+
+Student's Question: ${message}`;
+
+            const parts = [{ text: systemPrompt }];
+
+            if (image) {
+                parts.push({
+                    inline_data: {
+                        mime_type: image.mimeType,
+                        data: image.data
+                    }
+                });
+            }
+
+            const requestBody = {
+                contents: [
+                    ...chatHistory,
+                    { role: 'user', parts: parts }
+                ],
+                generationConfig: {
+                    temperature: 0.7,
+                    maxOutputTokens: 3000,
+                }
+            };
+
+            const response = await fetch(`${API_ENDPOINT}?key=${API_KEY}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(requestBody)
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.error?.message || 'API request failed');
+            }
+
+            const data = await response.json();
+            
+            if (!data.candidates?.[0]?.content?.parts?.[0]?.text) {
+                throw new Error('No response from AI');
+            }
+
+            return data.candidates[0].content.parts[0].text;
+        }
+
+        function displayMessage(role, text, imageSrc = null) {
+            const container = document.getElementById('messagesContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+            
+            messageDiv.innerHTML = `
+                <div class="avatar">${role === 'user' ? '👤' : '🤖'}</div>
+                <div class="message-bubble">
+                    ${imageSrc ? `<img src="${imageSrc}" class="message-image" alt="Upload">` : ''}
+                    ${text ? `<div>${text}</div>` : ''}
+                </div>
+            `;
+
+            container.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function displayFormattedResponse(text) {
+            const container = document.getElementById('messagesContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ai';
+            
+            let formattedContent = '';
+
+            if (currentMode === 'flashcard') {
+                formattedContent = formatFlashcards(text);
+            } else if (currentMode === 'quiz') {
+                formattedContent = formatQuiz(text);
+            } else {
+                formattedContent = formatMarkdown(text);
+            }
+
+            messageDiv.innerHTML = `
+                <div class="avatar">🤖</div>
+                <div class="message-bubble">
+                    <div class="answer-content">${formattedContent}</div>
+                </div>
+            `;
+
+            container.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function formatMarkdown(text) {
+            // Convert markdown to HTML
+            let html = text;
+
+            // Headings
+            html = html.replace(/### (.*?)$/gm, '<h3>$1</h3>');
+            html = html.replace(/## (.*?)$/gm, '<h3>$1</h3>');
+
+            // Bold
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+            // Code blocks
+            html = html.replace(/``````/gs, '<pre><code>$1</code></pre>');
+
+            // Inline code
+            html = html.replace(/`(.*?)`/g, '<code>$1</code>');
+
+            // Lists
+            html = html.replace(/^- (.*?)$/gm, '<li>$1</li>');
+            html = html.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+
+            // Step formatting
+            html = html.replace(/\*\*Step (\d+):\*\*/g, '<div class="step"><div class="step-number">Step $1</div>');
+            html = html.replace(/(<div class="step">.*?)(?=\*\*Step|\n\n|$)/gs, '$1</div>');
+
+            // Paragraphs
+            html = html.split('\n\n').map(para => {
+                if (!para.match(/^<[hupd]/)) {
+                    return `<p>${para}</p>`;
+                }
+                return para;
+            }).join('');
+
+            return html;
+        }
+
+        function formatFlashcards(text) {
+            const flashcards = [];
+            const cardRegex = /FLASHCARD (\d+)\s*\nQ: (.*?)\nA: (.*?)(?=\n\nFLASHCARD|$)/gs;
+            
+            let match;
+            while ((match = cardRegex.exec(text)) !== null) {
+                flashcards.push({
+                    number: match[1],
+                    question: match[2].trim(),
+                    answer: match[3].trim()
+                });
+            }
+
+            if (flashcards.length === 0) {
+                return formatMarkdown(text);
+            }
+
+            let html = '<div style="margin: 12px 0;">';
+            flashcards.forEach(card => {
+                html += `
+                    <div class="flashcard" onclick="flipCard(this)">
+                        <div class="card-number">#${card.number}</div>
+                        <div class="card-label">Tap to flip</div>
+                        <div class="card-front">
+                            <div class="card-content"><strong>Q:</strong> ${card.question}</div>
+                        </div>
+                        <div class="card-back">
+                            <div class="card-content"><strong>A:</strong> ${card.answer}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+
+            return html;
+        }
+
+        function formatQuiz(text) {
+            const questions = [];
+            const questionRegex = /QUESTION (\d+): (.*?)\nA\) (.*?)\nB\) (.*?)\nC\) (.*?)\nD\) (.*?)\nCORRECT: ([A-D])\nEXPLANATION: (.*?)(?=\n\nQUESTION|$)/gs;
+            
+            let match;
+            while ((match = questionRegex.exec(text)) !== null) {
+                questions.push({
+                    number: match[1],
+                    question: match[2].trim(),
+                    options: {
+                        A: match[3].trim(),
+                        B: match[4].trim(),
+                        C: match[5].trim(),
+                        D: match[6].trim()
+                    },
+                    correct: match[7].trim(),
+                    explanation: match[8].trim()
+                });
+            }
+
+            if (questions.length === 0) {
+                return formatMarkdown(text);
+            }
+
+            let html = '<div style="margin: 12px 0;">';
+            questions.forEach((q, idx) => {
+                html += `
+                    <div class="quiz-question">
+                        <div class="question-header">
+                            <div class="question-number">${q.number}</div>
+                            <div class="question-text">${q.question}</div>
+                        </div>
+                        <div class="quiz-options">
+                            ${['A', 'B', 'C', 'D'].map(opt => `
+                                <div class="quiz-option" onclick="selectOption(this, '${opt}', '${q.correct}', ${idx})">
+                                    <div class="option-label">${opt}</div>
+                                    <div class="option-text">${q.options[opt]}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="quiz-answer" id="quiz-answer-${idx}">
+                            <strong>✅ Correct Answer: ${q.correct}</strong><br>
+                            ${q.explanation}
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+
+            return html;
+        }
+
+        function flipCard(card) {
+            card.classList.toggle('flipped');
+        }
+
+        function selectOption(element, selected, correct, qIdx) {
+            const parent = element.parentElement;
+            const options = parent.querySelectorAll('.quiz-option');
+            
+            options.forEach(opt => {
+                opt.classList.remove('selected', 'correct', 'wrong');
+            });
+
+            if (selected === correct) {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('wrong');
+                options.forEach(opt => {
+                    if (opt.querySelector('.option-label').textContent === correct) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+
+            document.getElementById(`quiz-answer-${qIdx}`).classList.add('show');
+        }
+
+        function showThinking() {
+            const container = document.getElementById('messagesContainer');
+            const thinkingDiv = document.createElement('div');
+            const id = 'thinking-' + Date.now();
+            thinkingDiv.id = id;
+            thinkingDiv.className = 'message ai';
+            
+            thinkingDiv.innerHTML = `
+                <div class="avatar">🤖</div>
+                <div class="message-bubble">
+                    <div class="thinking">
+                        <div class="thinking-dot"></div>
+                        <div class="thinking-dot"></div>
+                        <div class="thinking-dot"></div>
+                    </div>
+                </div>
+            `;
+
+            container.appendChild(thinkingDiv);
+            scrollToBottom();
+            return id;
+        }
+
+        function hideThinking(id) {
+            const element = document.getElementById(id);
+            if (element) element.remove();
+        }
+
+        function displayError(message) {
+            const container = document.getElementById('messagesContainer');
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            errorDiv.textContent = message;
+            container.appendChild(errorDiv);
+            scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            setTimeout(() => {
+                window.scrollTo({
+                    top: document.body.scrollHeight,
+                    behavior: 'smooth'
+                });
+            }, 100);
+        }
+
+        function saveConversation() {
+            if (!currentConversationId) {
+                currentConversationId = Date.now();
+                const firstMessage = chatHistory[0]?.parts[0]?.text || 'New Chat';
+                conversations.unshift({
+                    id: currentConversationId,
+                    title: firstMessage.substring(0, 40) + '...',
+                    subject: selectedSubject,
+                    messages: [...chatHistory],
+                    timestamp: Date.now()
+                });
+            } else {
+                const conv = conversations.find(c => c.id === currentConversationId);
+                if (conv) {
+                    conv.messages = [...chatHistory];
+                    conv.timestamp = Date.now();
+                }
+            }
+
+            localStorage.setItem('studyai_conversations', JSON.stringify(conversations));
+        }
+
+        function showHistory() {
+            const modal = document.getElementById('historyModal');
+            const list = document.getElementById('historyList');
+            
+            if (conversations.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-icon">📝</div><p>No chat history yet</p></div>';
+            } else {
+                list.innerHTML = conversations.map(conv => `
+                    <div class="history-item" onclick="loadConversation(${conv.id})">
+                        <div class="history-title">${conv.subject} - ${conv.title}</div>
+                        <div class="history-time">${new Date(conv.timestamp).toLocaleString('hi-IN')}</div>
+                    </div>
+                `).join('');
+            }
+
+            modal.classList.add('show');
+        }
+
+        function closeHistory() {
+            document.getElementById('historyModal').classList.remove('show');
+        }
+
+        function loadConversation(id) {
+            const conv = conversations.find(c => c.id === id);
+            if (!conv) return;
+
+            currentConversationId = id;
+            chatHistory = [...conv.messages];
+            selectedSubject = conv.subject;
+
+            // Update UI
+            document.querySelectorAll('.subject-chip').forEach(chip => {
+                chip.classList.toggle('active', chip.dataset.subject === selectedSubject);
+            });
+
+            const container = document.getElementById('messagesContainer');
+            container.innerHTML = '';
+            hideWelcomeScreen();
+
+            conv.messages.forEach((msg, i) => {
+                if (i % 2 === 0) {
+                    displayMessage('user', msg.parts[0].text);
+                } else {
+                    displayFormattedResponse(msg.parts[0].text);
+                }
+            });
+
+            closeHistory();
+        }
+
+        function startNewChat() {
+            chatHistory = [];
+            currentConversationId = null;
+            document.getElementById('messagesContainer').innerHTML = '';
+            document.getElementById('welcomeScreen').style.display = 'block';
+            selectedSubject = '';
+            document.querySelectorAll('.subject-chip').forEach(c => c.classList.remove('active'));
+        }
+    </script>
+</body>
+</html>
